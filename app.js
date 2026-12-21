@@ -11,11 +11,11 @@ function save(){try{localStorage.setItem(storageKey,JSON.stringify(progress))}ca
 const btn=(label,act,id='',primary=true)=>'<button class="'+(primary?'btn':'secondary')+'" data-act="'+act+'" data-id="'+esc(id)+'">'+label+'</button>';
 const link=(label,hash,primary=true)=>'<a class="'+(primary?'btn':'secondary')+'" href="#'+hash+'">'+label+'</a>';
 const list=items=>'<ul>'+items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
-const photo=(id,n=0)=>'assets/'+gallery[id].views[n%gallery[id].views.length].file+'?v=2';
+const photo=(id,n=0)=>'assets/'+gallery[id].views[n%gallery[id].views.length].file+'?v=3';
 const credit=(id,n=0)=>{let v=gallery[id].views[n%gallery[id].views.length];return '<p class="credit"><a href="'+esc(v.photo)+'" target="_blank" rel="noopener">'+esc(v.attribution)+'</a> · '+esc(v.license)+'</p>'};
 const refs=p=>'<a class="ref" href="'+p.source+'" target="_blank" rel="noopener">'+esc(p.sourceName)+' ↗</a>';
 const studied=i=>progress.studied[i]||[];
-const unlocked=i=>i===0||!!progress.passed[i-1];
+const unlocked=i=>i===0||i>=4||!!progress.passed[i-1];
 const due=()=>curriculum.filter(p=>progress.review[p.id]&&progress.review[p.id].due<=today()).sort((a,b)=>progress.review[a.id].due-progress.review[b.id].due);
 function recordReview(id,correct){
  const old=progress.review[id]||{level:0,last:0};
@@ -26,18 +26,18 @@ function recordReview(id,correct){
 function dashboard(){
  let count=modules.filter((m,i)=>progress.passed[i]).length,next=modules.findIndex((m,i)=>!progress.passed[i]);
  const dueCount=due().length,reviewed=Object.keys(progress.review).filter(plant).length;
- return '<section class="hero"><div><div class="eyebrow">Personal learning program</div><h1>Your botanical training</h1><p>Learn eight plants through human research, visual identification and spaced review.</p>'+link(next<0?'Review your training':'Continue training',next<0?'review':'lesson/'+next)+'<p class="hero-credit"><a href="'+gallery.cocoa.views[1].photo+'" target="_blank" rel="noopener">Cacao flower photo</a></p></div></section>'+
- '<div class="stats"><div class="stat"><b>'+count+'/4</b><span>Levels passed</span></div><div class="stat"><b>'+reviewed+'/8</b><span>Plants reviewed</span></div><div class="stat"><b>'+dueCount+'</b><span>Reviews due</span></div></div>'+
+ return '<section class="hero"><div><div class="eyebrow">Personal learning program</div><h1>Your botanical training</h1><p>Learn '+curriculum.length+' plants through human research, visual identification and spaced review.</p>'+link(next<0?'Review your training':'Continue training',next<0?'review':'lesson/'+next)+'<p class="hero-credit"><a href="'+gallery.cocoa.views[1].photo+'" target="_blank" rel="noopener">Cacao flower photo</a></p></div></section>'+
+ '<div class="stats"><div class="stat"><b>'+count+'/'+modules.length+'</b><span>Levels passed</span></div><div class="stat"><b>'+reviewed+'/'+curriculum.length+'</b><span>Plants reviewed</span></div><div class="stat"><b>'+dueCount+'</b><span>Reviews due</span></div></div>'+
  '<div class="section-head section"><div><div class="eyebrow">Your curriculum</div><h2>Training path</h2></div></div><div class="modules">'+modules.map((m,i)=>{
  let done=!!progress.passed[i],open=unlocked(i);
- return '<article class="module"><span class="pill">LEVEL '+(i+1)+' · '+(done?'PASSED':open?'AVAILABLE':'LOCKED')+'</span><h3>'+esc(m.title)+'</h3><p>'+esc(m.desc)+'</p><div class="track"><div style="width:'+(done?100:studied(i).length*25)+'%"></div></div>'+(open?link(done?'Revisit level':'Study level','lesson/'+i,!done):'<span class="muted">Pass the previous level to unlock.</span>')+'</article>'
- }).join('')+'</div><section class="section panel"><div class="eyebrow">Evidence standards</div><h3>What makes the cut?</h3><p>Each lesson links to a human clinical review or meta-analysis for a specific preparation and outcome. Findings are often modest and do not establish a cure or guarantee benefit.</p><p class="note">This is a curated educational selection, not a formal clinical guideline. Wild identification requires a qualified local expert. Discuss medical use with a clinician.</p></section>';
+ return '<article class="module"><span class="pill">LEVEL '+(i+1)+' · '+(done?'PASSED':open?'AVAILABLE':'LOCKED')+'</span><h3>'+esc(m.title)+'</h3><p>'+esc(m.desc)+'</p><div class="track"><div style="width:'+(done?100:100*m.ids.filter(x=>studied(i).includes(x)).length/m.ids.length)+'%"></div></div>'+(open?link(done?'Revisit level':'Study level','lesson/'+i,!done):'<span class="muted">Pass the previous level to unlock.</span>')+'</article>'
+ }).join('')+'</div><section class="section panel"><div class="eyebrow">Evidence standards</div><h3>What makes the cut?</h3><p>Each lesson links to a human clinical review or meta-analysis for a specific preparation and outcome. Findings are often modest and do not establish a cure or guarantee benefit.</p><p class="note">This is a curated educational selection, not a formal clinical guideline. Wild identification requires a qualified local expert. Discuss medical use with a clinician.</p><div class="actions">'+link('Explore evidence gaps','evidence',false)+'</div></section>';
 }
 function galleryHTML(p,n=0){
  return '<button class="photo-button" data-act="zoom" data-id="'+p.id+'" data-n="'+n+'" aria-label="Enlarge '+esc(p.name)+' photograph"><img class="photo-main" src="'+photo(p.id,n)+'" alt="'+esc(p.name)+' view '+(n+1)+'"><span>Enlarge photo ↗</span></button><div class="thumbs">'+gallery[p.id].views.map((v,i)=>'<button class="'+(i===n?'active':'')+'" data-act="photo" data-id="'+p.id+'" data-n="'+i+'" aria-label="View photo '+(i+1)+'"><img src="'+photo(p.id,i)+'" alt=""></button>').join('')+'</div>'+credit(p.id,n);
 }
 function facts(p){
- return '<div class="facts"><span class="pill">Human trial review</span><h4>Identification</h4>'+list([p.cue,'Studied plant part or product: '+p.part,'Photos may show a different plant part than the preparation studied.'])+ '<h4>Evidence</h4>'+list([p.finding])+ '<h4>Preparation studied</h4>'+list([p.form,p.practice])+ '<h4>Limitations</h4>'+list([p.limit])+ '<h4>Safety</h4>'+list([p.safety])+'<p>'+refs(p)+' · <a class="ref" href="'+p.safetySource+'" target="_blank" rel="noopener">Safety reference ↗</a></p></div>';
+ return '<div class="facts"><span class="pill">Human trial review</span>'+(p.restricted?'<p class="note warn"><b>Clinical guidance needed.</b> Do not make or use a homemade preparation for this purpose.</p>':'')+'<h4>Identification</h4>'+list([p.cue,'Studied plant part or product: '+p.part,'Photos may show a different plant part than the preparation studied.'])+ '<h4>Health purpose</h4>'+list([p.outcome])+ '<h4>Evidence</h4>'+list(p.finding.split(/(?<=\.) /))+ '<h4>Preparation studied</h4>'+list([p.form,p.practice])+ '<h4>Limitations</h4>'+list([p.limit])+ '<h4>Safety</h4>'+list([p.safety])+'<p>'+refs(p)+' · <a class="ref" href="'+p.safetySource+'" target="_blank" rel="noopener">Safety reference ↗</a></p></div>';
 }
 function profileHTML(p,n=0){
  return '<div class="study-layout"><div id="profileGallery">'+galleryHTML(p,n)+'</div><div><div class="eyebrow">Plant profile</div><h2>'+esc(p.name)+'</h2><p><i>'+esc(p.latin)+'</i></p>'+facts(p)+'</div></div>';
@@ -88,7 +88,7 @@ function quizView(){
  if(!quiz)return '<div class="panel"><h2>No active quiz</h2>'+link('Training path','training')+'</div>';
  if(quiz.finished){
   let score=quiz.answers.filter(a=>a.correct).length,total=quiz.questions.length,pass=score>=Math.ceil(total*.75);
-  return '<div class="quiz-box panel"><div class="eyebrow">Knowledge check complete</div><h2>'+score+' / '+total+' correct</h2><p>'+(quiz.kind==='level'?(pass?'Level passed. The next level is available.':'Review the lesson and try again. A score of at least 75% passes the level.'):'Your review schedule has been updated.')+'</p>'+quiz.answers.map((a,i)=>!a.correct?'<div class="note warn"><b>'+esc(plant(quiz.questions[i].id).name)+'</b><br>'+esc(quiz.questions[i].explain)+'</div>':'').join('')+
+  return '<div class="quiz-box panel"><div class="eyebrow">Knowledge check complete</div><h2>'+score+' / '+total+' correct</h2><p>'+(quiz.kind==='level'?(pass?'Level passed. Continue with any available lesson.':'Review the lesson and try again. A score of at least 75% passes the level.'):'Your review schedule has been updated.')+'</p>'+quiz.answers.map((a,i)=>!a.correct?'<div class="note warn"><b>'+esc(plant(quiz.questions[i].id).name)+'</b><br>'+esc(quiz.questions[i].explain)+'</div>':'').join('')+
  '<div class="actions">'+link('Training path','training')+(quiz.kind==='level'&&!pass?link('Review lesson','lesson/'+quiz.level,false):'')+link('Review queue','review',false)+'</div></div>';
  }
  let q=quiz.questions[quiz.index],p=plant(q.id),answered=quiz.selected!==null;
@@ -115,10 +115,27 @@ function nextQuestion(){
  }
  render();
 }
+const purposes=[
+ ['cholesterol','Cholesterol',['psyllium','oats','barley','flax','garlic','soy']],
+ ['bowel','Constipation',['psyllium']],
+ ['urinary','Urinary prevention',['cranberry']],
+ ['pressure','Blood pressure',['cocoa']],
+ ['pain','Nerve pain',['chili']],
+ ['veins','Vein symptoms',['horsechestnut']],
+ ['mood','Mood',['hypericum']]
+];
 function library(){
- return '<div class="eyebrow">Evidence library</div><h2>Plant profiles</h2><p>Explore the eight plants and the specific findings behind each lesson.</p><input type="search" id="search" placeholder="Search plants or outcomes" aria-label="Search plants"><div class="tiles section" id="tiles">'+tiles(curriculum)+'</div>';
+ return '<div class="eyebrow">Evidence library</div><h2>Plant profiles</h2><p>Explore '+curriculum.length+' plants and the specific findings behind each lesson.</p><div class="library-filters"><input type="search" id="search" placeholder="Search plants or outcomes" aria-label="Search plants"><select id="purpose" aria-label="Filter by health purpose"><option value="">All health purposes</option>'+purposes.map(([id,label])=>'<option value="'+id+'">'+esc(label)+'</option>').join('')+'</select></div><p><a class="ref" href="#evidence">Explore uses with uncertain evidence →</a></p><div class="tiles section" id="tiles">'+tiles(curriculum)+'</div>';
 }
 function tiles(ps){return ps.map(p=>'<button class="plant-tile" data-act="profile" data-id="'+p.id+'"><img loading="lazy" src="'+photo(p.id)+'" alt=""><div class="tile-copy"><span class="pill">Human trial review</span><h3>'+esc(p.name)+'</h3><p>'+esc(p.outcome)+'</p></div></button>').join('')}
+function evidenceView(){
+ const gaps=[
+  {title:'Turmeric and knee arthritis',status:'Uncertain benefit',text:'A recent Cochrane review found little or no improvement in pain, function or quality of life compared with placebo. The studies used different supplements and were small.',url:'https://www.cochrane.org/evidence/CD014683_what-are-benefits-and-risks-turmeric-curcuma-longa-supplements-people-osteoarthritis',source:'Cochrane turmeric review'},
+  {title:'Boswellia and knee arthritis',status:'Mixed findings',text:'A systematic review found no significant overall effect across comparisons. Some placebo subgroups favored the extracts. More high-quality studies are needed.',url:'https://pubmed.ncbi.nlm.nih.gov/39314013/',source:'Boswellia systematic review'},
+  {title:'Lavender and anxiety or sleep',status:'Insufficient certainty',text:'Some studies of oral lavender products suggest anxiety relief. Study limitations prevent firm conclusions. Evidence for aromatherapy and sleep is unclear.',url:'https://www.nccih.nih.gov/health/lavender',source:'NCCIH lavender evidence summary'}
+ ];
+ return '<div class="eyebrow">Research literacy</div><h2>Evidence gaps</h2><p>These uses have been studied, but the findings are too uncertain for the core lessons. An absence of convincing evidence does not prove a treatment cannot work.</p><div class="modules">'+gaps.map(g=>'<article class="module"><span class="pill">'+esc(g.status)+'</span><h3>'+esc(g.title)+'</h3><p>'+esc(g.text)+'</p><a class="ref" href="'+g.url+'" target="_blank" rel="noopener">'+esc(g.source)+' ↗</a></article>').join('')+'</div><div class="actions">'+link('Training path','training',false)+'</div>';
+}
 function reviewView(){
  let d=due();
  return '<div class="eyebrow">Spaced repetition</div><h2>Review queue</h2><p>Reviews return after 1, 3, 7, 14 and 30 days as you answer correctly. Missed plants return the next day.</p><div class="panel"><h3>'+d.length+' due today</h3>'+
@@ -131,11 +148,15 @@ function startReview(type){
 }
 function freshDeck(cycle){return {cycle,queue:shuffle(curriculum).map(p=>p.id),counts:{}}}
 if(!progress.deck||!Array.isArray(progress.deck.queue)||!progress.deck.counts||progress.deck.queue.some(id=>!plant(id)))progress.deck=freshDeck(1);
+else {
+ let d=progress.deck,missing=curriculum.filter(p=>!d.queue.includes(p.id)&&(d.counts[p.id]||0)<3).map(p=>p.id);
+ if(missing.length){d.queue.push(...shuffle(missing));save()}
+}
 let flipped=false;
 function deckView(){
  let d=progress.deck,id=d.queue[0],p=plant(id),retired=curriculum.length-d.queue.length;
  return '<div class="eyebrow">Active recall</div><h2>Study deck</h2><p>Tap to reveal. Swipe right if you know the plant and left if you need another look. Three right swipes retire a card for this cycle.</p><div class="center"><div class="steps"><span>Cycle '+d.cycle+'</span><span>'+retired+' / '+curriculum.length+' retired</span></div><div class="track"><div style="width:'+100*retired/curriculum.length+'%"></div></div>'+
- (p?'<div class="deck-card" id="deckCard" role="button" tabindex="0" aria-label="Flip study card">'+(flipped?'<div class="facts"><span class="pill">Answer</span><h3>'+esc(p.name)+'</h3><p><i>'+esc(p.latin)+'</i></p><h4>Evidence</h4>'+list([p.finding,p.limit])+'<h4>Studied form</h4>'+list([p.form])+'</div>':'<img src="'+photo(id)+'" alt="Unknown plant"><div class="hint">Tap to reveal · '+(d.counts[id]||0)+'/3 known</div>')+'</div><div class="actions">'+btn('← Need practice','deckNo','',false)+btn(flipped?'Show photo':'Flip card','flip','',false)+btn('Know it →','deckYes')+'</div>':'<div class="panel"><h3>Deck complete</h3><p>All plants reached three right swipes.</p></div>')+
+ (p?'<div class="deck-card" id="deckCard" role="button" tabindex="0" aria-label="Flip study card">'+(flipped?'<div class="facts"><span class="pill">Answer</span><h3>'+esc(p.name)+'</h3><p><i>'+esc(p.latin)+'</i></p><h4>Evidence</h4>'+list([p.finding,p.limit])+'<h4>Studied form</h4>'+list([p.form])+ '<h4>Safety</h4>'+list([p.safety])+'</div>':'<img src="'+photo(id)+'" alt="Unknown plant"><div class="hint">Tap to reveal · '+(d.counts[id]||0)+'/3 known</div>')+'</div><div class="actions">'+btn('← Need practice','deckNo','',false)+btn(flipped?'Show photo':'Flip card','flip','',false)+btn('Know it →','deckYes')+'</div>':'<div class="panel"><h3>Deck complete</h3><p>All plants reached three right swipes.</p></div>')+
  '<div class="actions">'+btn(p?'Recycle deck':'Start next cycle','recycle','',false)+'</div><p id="deckMessage" class="feedback" role="status"></p></div>';
 }
 function gradeDeck(known){
@@ -157,13 +178,18 @@ function render(){
  if(page==='lesson'){html=lessonView(Number.isInteger(i)?i:0)}
  else if(page==='library')html=library();
  else if(page==='review')html=reviewView();
+ else if(page==='evidence')html=evidenceView();
  else if(page==='deck')html=deckView();
  else if(page==='quiz-run')html=quizView();
  else html=dashboard();
  $('main').innerHTML=html;
  let nav=page==='lesson'||page==='quiz-run'?(page==='quiz-run'&&quiz?.kind==='review'?'review':'training'):page;
  document.querySelectorAll('.nav a').forEach(a=>{a.classList.toggle('active',a.getAttribute('href')==='#'+nav);if(a.classList.contains('active'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- if($('search'))$('search').oninput=e=>{let q=e.target.value.toLowerCase();$('tiles').innerHTML=tiles(curriculum.filter(p=>[p.name,p.latin,p.outcome].join(' ').toLowerCase().includes(q)))||'<p>No plants found.</p>'};
+ if($('search')){
+  const filter=()=>{let q=$('search').value.toLowerCase(),purpose=purposes.find(x=>x[0]===$('purpose').value);
+   $('tiles').innerHTML=tiles(curriculum.filter(p=>(!purpose||purpose[2].includes(p.id))&&[p.name,p.latin,p.outcome].join(' ').toLowerCase().includes(q)))||'<p>No plants found.</p>'};
+  $('search').oninput=filter;$('purpose').onchange=filter;
+ }
  if(page==='deck')bindSwipe();
 }
 function bindSwipe(){
