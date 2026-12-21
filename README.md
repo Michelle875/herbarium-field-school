@@ -1,19 +1,15 @@
 # Herbarium Botanical Training
 
-A responsive botanical learning program covering eleven plants and specific preparations studied in human clinical reviews.
+A responsive botanical learning program covering 20 plants, with medicinal evidence and indoor growing guidance.
 
-## Features
-
-- Six learning levels and knowledge checks
-- Photo identification with multiple views and zoom
-- Searchable library with health-purpose filters
-- Evidence summaries, limitations and safety references
-- Evidence gaps for uses with uncertain or mixed findings
-- Spaced review and a three-pass swipeable study deck
-- Local progress saved in the current browser
+- Eleven learning levels and knowledge checks
+- Multiple photo views and zoom
+- Separate bulleted benefits, evidence, preparation, care and safety sections
+- Searchable library with purpose and category filters
+- Evidence gaps for uncertain uses
+- Spaced reviews and a three-pass swipeable study deck
+- Progress saved in the current browser
 
 Open index.html through a static web server. GitHub Pages serves the repository root without a build step.
 
-## Evidence and photographs
-
-The educational summaries are outcome- and preparation-specific. Some studied products require clinical supervision. The site provides no personalized treatment advice. Photo credits and license links are in photo-credits.html. Some images have noncommercial terms.
+Medicinal findings are preparation- and outcome-specific. Houseplants are included for identification and growing guidance. Ordinary quantities do not meaningfully raise indoor oxygen or replace ventilation. Photo credits and license links are in photo-credits.html. Some images have noncommercial terms.
