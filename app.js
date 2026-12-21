@@ -26,7 +26,7 @@ function recordReview(id,correct){
 function dashboard(){
  let count=modules.filter((m,i)=>progress.passed[i]).length,next=modules.findIndex((m,i)=>!progress.passed[i]);
  const dueCount=due().length,reviewed=Object.keys(progress.review).filter(plant).length;
- return '<section class="hero"><div><div class="eyebrow">Personal learning program</div><h1>Your botanical training</h1><p>Learn eight plants through human research, visual identification and spaced review.</p>'+link(next<0?'Review your training':'Continue training',next<0?'review':'lesson/'+next)+'</div></section>'+
+ return '<section class="hero"><div><div class="eyebrow">Personal learning program</div><h1>Your botanical training</h1><p>Learn eight plants through human research, visual identification and spaced review.</p>'+link(next<0?'Review your training':'Continue training',next<0?'review':'lesson/'+next)+'<p class="hero-credit"><a href="'+gallery.cocoa.views[1].photo+'" target="_blank" rel="noopener">Cacao flower photo</a></p></div></section>'+
  '<div class="stats"><div class="stat"><b>'+count+'/4</b><span>Levels passed</span></div><div class="stat"><b>'+reviewed+'/8</b><span>Plants reviewed</span></div><div class="stat"><b>'+dueCount+'</b><span>Reviews due</span></div></div>'+
  '<div class="section-head section"><div><div class="eyebrow">Your curriculum</div><h2>Training path</h2></div></div><div class="modules">'+modules.map((m,i)=>{
  let done=!!progress.passed[i],open=unlocked(i);
@@ -37,7 +37,7 @@ function galleryHTML(p,n=0){
  return '<button class="photo-button" data-act="zoom" data-id="'+p.id+'" data-n="'+n+'" aria-label="Enlarge '+esc(p.name)+' photograph"><img class="photo-main" src="'+photo(p.id,n)+'" alt="'+esc(p.name)+' view '+(n+1)+'"><span>Enlarge photo ↗</span></button><div class="thumbs">'+gallery[p.id].views.map((v,i)=>'<button class="'+(i===n?'active':'')+'" data-act="photo" data-id="'+p.id+'" data-n="'+i+'" aria-label="View photo '+(i+1)+'"><img src="'+photo(p.id,i)+'" alt=""></button>').join('')+'</div>'+credit(p.id,n);
 }
 function facts(p){
- return '<div class="facts"><span class="pill">Human trial review</span><h4>Identification</h4>'+list([p.cue,'Studied plant part or product: '+p.part])+ '<h4>Evidence</h4>'+list([p.finding])+ '<h4>Preparation studied</h4>'+list([p.form,p.practice])+ '<h4>Limitations</h4>'+list([p.limit])+ '<h4>Safety</h4>'+list([p.safety])+'<p>'+refs(p)+' · <a class="ref" href="'+p.safetySource+'" target="_blank" rel="noopener">Safety reference ↗</a></p></div>';
+ return '<div class="facts"><span class="pill">Human trial review</span><h4>Identification</h4>'+list([p.cue,'Studied plant part or product: '+p.part,'Photos may show a different plant part than the preparation studied.'])+ '<h4>Evidence</h4>'+list([p.finding])+ '<h4>Preparation studied</h4>'+list([p.form,p.practice])+ '<h4>Limitations</h4>'+list([p.limit])+ '<h4>Safety</h4>'+list([p.safety])+'<p>'+refs(p)+' · <a class="ref" href="'+p.safetySource+'" target="_blank" rel="noopener">Safety reference ↗</a></p></div>';
 }
 function profileHTML(p,n=0){
  return '<div class="study-layout"><div id="profileGallery">'+galleryHTML(p,n)+'</div><div><div class="eyebrow">Plant profile</div><h2>'+esc(p.name)+'</h2><p><i>'+esc(p.latin)+'</i></p>'+facts(p)+'</div></div>';
