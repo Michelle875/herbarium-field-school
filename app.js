@@ -11,7 +11,7 @@ function save(){try{localStorage.setItem(storageKey,JSON.stringify(progress))}ca
 const btn=(label,act,id='',primary=true)=>'<button class="'+(primary?'btn':'secondary')+'" data-act="'+act+'" data-id="'+esc(id)+'">'+label+'</button>';
 const link=(label,hash,primary=true)=>'<a class="'+(primary?'btn':'secondary')+'" href="#'+hash+'">'+label+'</a>';
 const list=items=>'<ul>'+items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
-const photo=(id,n=0)=>'assets/'+gallery[id].views[n%gallery[id].views.length].file;
+const photo=(id,n=0)=>'assets/'+gallery[id].views[n%gallery[id].views.length].file+'?v=2';
 const credit=(id,n=0)=>{let v=gallery[id].views[n%gallery[id].views.length];return '<p class="credit"><a href="'+esc(v.photo)+'" target="_blank" rel="noopener">'+esc(v.attribution)+'</a> · '+esc(v.license)+'</p>'};
 const refs=p=>'<a class="ref" href="'+p.source+'" target="_blank" rel="noopener">'+esc(p.sourceName)+' ↗</a>';
 const studied=i=>progress.studied[i]||[];
